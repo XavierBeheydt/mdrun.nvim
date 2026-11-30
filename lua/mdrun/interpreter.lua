@@ -69,6 +69,7 @@ local ruby = interpreters({ "-e" }, "ruby")
 local lua = interpreters({ "-e" }, "lua", "luajit")
 local c = compiled("c", "cc", "gcc", "clang")
 local cpp = compiled("cpp", "c++", "g++", "clang++")
+local rust = compiled("rs", "rustc")
 
 ---@type table<string, Interpreter[]> fence language (lowercase) -> interpreters by order of preference
 local list = {
@@ -92,6 +93,8 @@ local list = {
     ["c++"] = cpp,
     cc = cpp,
     cxx = cpp,
+    rust = rust,
+    rs = rust,
 }
 
 ---@class InterpreterModule
