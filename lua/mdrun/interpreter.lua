@@ -68,6 +68,7 @@ local node = interpreters({ "-e" }, "node", "nodejs")
 local ruby = interpreters({ "-e" }, "ruby")
 local lua = interpreters({ "-e" }, "lua", "luajit")
 local c = compiled("c", "cc", "gcc", "clang")
+local cpp = compiled("cpp", "c++", "g++", "clang++")
 
 ---@type table<string, Interpreter[]> fence language (lowercase) -> interpreters by order of preference
 local list = {
@@ -87,6 +88,10 @@ local list = {
     ruby = ruby,
     lua = lua,
     c = c,
+    cpp = cpp,
+    ["c++"] = cpp,
+    cc = cpp,
+    cxx = cpp,
 }
 
 ---@class InterpreterModule

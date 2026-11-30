@@ -221,10 +221,11 @@ listed, the first one found in your `PATH` is used.
 | `ruby`, `rb`                         | `ruby -e`                    |
 | `lua`                                | `lua` or `luajit` (`-e`)     |
 | `c`                                  | `cc`, `gcc` or `clang`       |
+| `cpp`, `c++`, `cc`, `cxx`            | `c++`, `g++` or `clang++`    |
 
 The code of the block is passed to the interpreter as its last argument.
 
-C is built from a single source file in a temporary directory, which is
+C and C++ are built from a single source file in a temporary directory, which is
 removed after the run. The block needs its own `main`.
 
 ### Setup
