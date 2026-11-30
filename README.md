@@ -222,10 +222,11 @@ listed, the first one found in your `PATH` is used.
 | `lua`                                | `lua` or `luajit` (`-e`)     |
 | `c`                                  | `cc`, `gcc` or `clang`       |
 | `cpp`, `c++`, `cc`, `cxx`            | `c++`, `g++` or `clang++`    |
+| `rust`, `rs`                         | `rustc`                      |
 
 The code of the block is passed to the interpreter as its last argument.
 
-C and C++ are built from a single source file in a temporary directory, which is
+C, C++ and Rust are built from a single source file in a temporary directory, which is
 removed after the run. The block needs its own `main`.
 
 ### Setup
