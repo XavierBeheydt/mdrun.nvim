@@ -6,19 +6,21 @@
 ---@class Interpreter
 ---@field exe string executable name
 ---@field args string[] arguments placed before the code, they differ between interpreters
+---@field probe string executable whose presence makes it usable, `exe` unless a wrapper runs another tool
 local Interpreter = {}
 Interpreter.__index = Interpreter
 
 ---@param exe string
 ---@param args string[]
+---@param probe? string
 ---@return Interpreter
-function Interpreter.new(exe, args)
-    return setmetatable({ exe = exe, args = args }, Interpreter)
+function Interpreter.new(exe, args, probe)
+    return setmetatable({ exe = exe, args = args, probe = probe or exe }, Interpreter)
 end
 
 ---@return boolean
 function Interpreter:available()
-    return vim.fn.executable(self.exe) == 1
+    return vim.fn.executable(self.probe) == 1
 end
 
 ---@param code string
@@ -38,6 +40,25 @@ local function interpreters(args, ...)
     return found
 end
 
+---Compiled languages: the code (`$1`) is built in a temporary directory, then run.
+---@param ext string source file extension
+---@param ... string compilers, by order of preference
+---@return Interpreter[]
+local function compiled(ext, ...)
+    local found = {}
+    for _, cc in ipairs({ ... }) do
+        local script = table.concat({
+            "d=$(mktemp -d) || exit",
+            [[trap 'rm -rf "$d"' EXIT]],
+            ([[printf '%%s\n' "$1" > "$d/main.%s"]]):format(ext),
+            ([[%s "$d/main.%s" -o "$d/main"]]):format(cc, ext),
+            [["$d/main"]],
+        }, "; ")
+        found[#found + 1] = Interpreter.new("sh", { "-c", script, "mdrun" }, cc)
+    end
+    return found
+end
+
 local sh = interpreters({ "-c" }, "sh")
 local bash = interpreters({ "-c" }, "bash")
 local zsh = interpreters({ "-c" }, "zsh")
@@ -46,6 +67,7 @@ local python = interpreters({ "-c" }, "python3", "python")
 local node = interpreters({ "-e" }, "node", "nodejs")
 local ruby = interpreters({ "-e" }, "ruby")
 local lua = interpreters({ "-e" }, "lua", "luajit")
+local c = compiled("c", "cc", "gcc", "clang")
 
 ---@type table<string, Interpreter[]> fence language (lowercase) -> interpreters by order of preference
 local list = {
@@ -64,6 +86,7 @@ local list = {
     rb = ruby,
     ruby = ruby,
     lua = lua,
+    c = c,
 }
 
 ---@class InterpreterModule
